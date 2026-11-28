@@ -39,6 +39,10 @@
             android:name=".HomeActivity"
             android:exported="false" />
         <activity
+            android:name=".PerfilActivity"
+            android:exported="false"
+            android:theme="@style/Theme.SmartBooking.Auth" />
+        <activity
             android:name=".MainActivity"
             android:exported="false" />
     </application>

@@ -77,7 +77,9 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         if (HARDCODED_EMAIL.equals(email) && HARDCODED_PASSWORD.equals(password)) {
-            new SessionManager(this).saveAccessToken("dev-local-token");
+            SessionManager session = new SessionManager(this);
+            session.saveAccessToken("dev-local-token");
+            session.saveUserEmail(email);
             startActivity(new Intent(this, HomeActivity.class));
             finish();
             return;
@@ -95,7 +97,9 @@ public class LoginActivity extends AppCompatActivity {
                         Toast.makeText(LoginActivity.this, R.string.error_login_generic, Toast.LENGTH_LONG).show();
                         return;
                     }
-                    new SessionManager(LoginActivity.this).saveAccessToken(access);
+                    SessionManager session = new SessionManager(LoginActivity.this);
+                    session.saveAccessToken(access);
+                    session.saveUserEmail(email);
                     startActivity(new Intent(LoginActivity.this, HomeActivity.class));
                     finish();
                     return;
