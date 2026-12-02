@@ -23,9 +23,6 @@ import retrofit2.Response;
 
 public class LoginActivity extends AppCompatActivity {
 
-    private static final String HARDCODED_EMAIL = "kevin@gmail.com";
-    private static final String HARDCODED_PASSWORD = "kevin@gmail.com";
-
     public static final String EXTRA_EMAIL = "email";
 
     private TextInputEditText etEmail;
@@ -47,9 +44,6 @@ public class LoginActivity extends AppCompatActivity {
         String emailDesdeRegistro = getIntent().getStringExtra(EXTRA_EMAIL);
         if (emailDesdeRegistro != null) {
             etEmail.setText(emailDesdeRegistro);
-        } else {
-            etEmail.setText(HARDCODED_EMAIL);
-            etPassword.setText(HARDCODED_PASSWORD);
         }
 
         btnIngresar.setOnClickListener(v -> iniciarSesion());
@@ -73,15 +67,6 @@ public class LoginActivity extends AppCompatActivity {
         }
         if (password.isEmpty()) {
             setError(etPassword, getString(R.string.error_password_required));
-            return;
-        }
-
-        if (HARDCODED_EMAIL.equals(email) && HARDCODED_PASSWORD.equals(password)) {
-            SessionManager session = new SessionManager(this);
-            session.saveAccessToken("dev-local-token");
-            session.saveUserEmail(email);
-            startActivity(new Intent(this, HomeActivity.class));
-            finish();
             return;
         }
 

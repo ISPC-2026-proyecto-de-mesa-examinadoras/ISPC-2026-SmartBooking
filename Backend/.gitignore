@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+mi_app/
+.env
+*.sqlite3
+db.sqlite3
+.idea/
+.vscode/
+*.log
+security.log
+staticfiles/
+media/
+.venv/
