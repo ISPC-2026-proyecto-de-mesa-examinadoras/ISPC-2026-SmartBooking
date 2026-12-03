@@ -1,6 +1,6 @@
 # SmartBooking — Backend (Django REST)
 
-API REST para la app Android SmartBooking. Rama de trabajo local; Kevin publica en GitHub cuando el QA pase.
+API REST para la app Android SmartBooking.
 
 ## Stack
 
