@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+Backend/.env
+Backend/.venv/
+Backend/security.log
+Backend/**/__pycache__/
