@@ -16,6 +16,7 @@ import com.ispc.smartbooking.data.api.RetrofitClient;
 import com.ispc.smartbooking.data.local.SessionManager;
 import com.ispc.smartbooking.data.model.AuthResponse;
 import com.ispc.smartbooking.data.model.LoginRequest;
+import com.ispc.smartbooking.data.model.Perfil;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -83,10 +84,9 @@ public class LoginActivity extends AppCompatActivity {
                         return;
                     }
                     SessionManager session = new SessionManager(LoginActivity.this);
-                    session.saveAccessToken(access);
+                    session.saveTokens(access, response.body().refresh);
                     session.saveUserEmail(email);
-                    startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-                    finish();
+                    cargarPerfilYEntrar(session);
                     return;
                 }
                 if (response.code() == 401) {
@@ -102,6 +102,30 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(LoginActivity.this, R.string.error_network, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void cargarPerfilYEntrar(SessionManager session) {
+        RetrofitClient.getApi().getPerfil().enqueue(new Callback<Perfil>() {
+            @Override
+            public void onResponse(Call<Perfil> call, Response<Perfil> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Perfil perfil = response.body();
+                    String rol = perfil.rol == null ? "" : perfil.rol.nombreRol;
+                    session.savePerfil(perfil.nombre, perfil.email, rol, perfil.informacion);
+                }
+                entrar();
+            }
+
+            @Override
+            public void onFailure(Call<Perfil> call, Throwable t) {
+                entrar();
+            }
+        });
+    }
+
+    private void entrar() {
+        startActivity(new Intent(LoginActivity.this, HomeActivity.class));
+        finish();
     }
 
     private void setLoading(boolean loading) {

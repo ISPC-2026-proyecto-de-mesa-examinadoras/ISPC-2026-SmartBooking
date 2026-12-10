@@ -4,6 +4,7 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.replaceText;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
@@ -100,7 +101,7 @@ public class AdminEliminaUsuarioInstrumentedTest {
         Thread.sleep(3000);
         onView(withId(R.id.rvUsuarios)).perform(irAlFinal());
         onView(withText(email)).perform(click());
-        onView(withId(R.id.btnEliminarUsuario)).perform(click());
+        onView(withId(R.id.btnEliminarUsuario)).perform(scrollTo(), click());
         onView(withId(android.R.id.button1)).perform(click());
         Thread.sleep(3000);
         onView(withText(email)).check(doesNotExist());

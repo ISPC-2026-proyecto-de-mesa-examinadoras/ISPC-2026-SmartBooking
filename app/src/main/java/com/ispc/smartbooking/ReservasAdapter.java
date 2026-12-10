@@ -8,6 +8,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.ispc.smartbooking.data.model.Reserva;
 
 import java.util.ArrayList;
@@ -17,6 +18,8 @@ public class ReservasAdapter extends RecyclerView.Adapter<ReservasAdapter.VH> {
 
     public interface OnReservaClickListener {
         void onReservaClick(Reserva reserva);
+
+        void onEliminar(Reserva reserva);
     }
 
     private final List<Reserva> items = new ArrayList<>();
@@ -71,6 +74,9 @@ public class ReservasAdapter extends RecyclerView.Adapter<ReservasAdapter.VH> {
         int cupo = r.cupo > 0 ? r.cupo : 4;
         String lugares = r.inscriptos + "/" + cupo + (r.inscripto ? " · Inscripto" : "");
         holder.tvMotivo.setText(lugares);
+        boolean puedeEliminar = mostrarDueno || r.esOrganizador;
+        holder.btnEliminar.setVisibility(puedeEliminar ? View.VISIBLE : View.GONE);
+        holder.btnEliminar.setOnClickListener(v -> listener.onEliminar(r));
         holder.itemView.setOnClickListener(v -> listener.onReservaClick(r));
     }
 
@@ -93,6 +99,7 @@ public class ReservasAdapter extends RecyclerView.Adapter<ReservasAdapter.VH> {
         final TextView tvDueno;
         final TextView tvRol;
         final TextView tvMotivo;
+        final MaterialButton btnEliminar;
 
         VH(@NonNull View itemView) {
             super(itemView);
@@ -102,6 +109,7 @@ public class ReservasAdapter extends RecyclerView.Adapter<ReservasAdapter.VH> {
             tvDueno = itemView.findViewById(R.id.tvItemDueno);
             tvRol = itemView.findViewById(R.id.tvItemRol);
             tvMotivo = itemView.findViewById(R.id.tvItemMotivo);
+            btnEliminar = itemView.findViewById(R.id.btnEliminarReserva);
         }
     }
 }

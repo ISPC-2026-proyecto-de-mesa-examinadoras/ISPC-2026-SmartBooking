@@ -1,15 +1,21 @@
 import logging
 
 from django.contrib.auth import authenticate
+from django.db import transaction
+from django.db.models import Count, Exists, OuterRef
+from django.utils import timezone
 from rest_framework import generics, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import Reserva, Usuario
+from .models import Inscripcion, Mensaje, Reserva, Usuario
 from .permissions import IsAdminRole, IsOwnerOrAdmin
 from .serializers import (
+    MensajeSerializer,
     PerfilSerializer,
     RegisterSerializer,
     ReservaSerializer,
@@ -95,15 +101,76 @@ class ReservaViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Reserva.objects.select_related('usuario', 'sala')
-        if user.es_administrador():
-            return qs
-        return qs.filter(usuario=user)
+        yo = Inscripcion.objects.filter(reserva=OuterRef('pk'), usuario=user)
+        return (
+            Reserva.objects.select_related('usuario', 'usuario__rol', 'sala')
+            .annotate(
+                inscriptos_count=Count('inscripciones'),
+                yo_inscripto=Exists(yo),
+            )
+        )
 
     def get_permissions(self):
-        if self.action in ('list', 'create'):
-            return [IsAuthenticated()]
-        return [IsAuthenticated(), IsOwnerOrAdmin()]
+        if self.action in ('update', 'partial_update', 'destroy'):
+            return [IsAuthenticated(), IsOwnerOrAdmin()]
+        return [IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        reserva = serializer.save()
+        Inscripcion.objects.get_or_create(reserva=reserva, usuario=reserva.usuario)
+
+    @action(detail=True, methods=['post', 'delete'], url_path='inscribirse')
+    def inscribirse(self, request, pk=None):
+        reserva = self.get_object()
+        if request.method == 'DELETE':
+            if reserva.usuario_id == request.user.id:
+                return Response(
+                    {'detail': 'El organizador no puede bajarse.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            Inscripcion.objects.filter(reserva=reserva, usuario=request.user).delete()
+        else:
+            if Inscripcion.objects.filter(reserva=reserva, usuario=request.user).exists():
+                return Response(
+                    {'detail': 'Ya estás inscripto.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            ocupados = reserva.inscripciones.count()
+            if ocupados >= reserva.cupo:
+                return Response(
+                    {'detail': 'No quedan lugares en esta reunión.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            Inscripcion.objects.create(reserva=reserva, usuario=request.user)
+        reserva = self.get_queryset().get(pk=reserva.pk)
+        return Response(self.get_serializer(reserva).data)
+
+    @action(detail=True, methods=['get', 'post'], url_path='mensajes')
+    def mensajes(self, request, pk=None):
+        reserva = self.get_object()
+        if not Inscripcion.objects.filter(reserva=reserva, usuario=request.user).exists():
+            return Response(
+                {'detail': 'Solo los inscriptos pueden entrar a la sala.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if request.method == 'POST':
+            texto = (request.data.get('texto') or '').strip()
+            if not texto:
+                return Response({'texto': ['Escribí un mensaje.']}, status=status.HTTP_400_BAD_REQUEST)
+            if len(texto) > 500:
+                return Response({'texto': ['El mensaje es demasiado largo.']}, status=status.HTTP_400_BAD_REQUEST)
+            Mensaje.objects.create(reserva=reserva, usuario=request.user, texto=texto)
+        presentes = list(
+            reserva.inscripciones.select_related('usuario')
+            .order_by('creada')
+            .values_list('usuario__nombre', flat=True)
+        )
+        mensajes = reserva.mensajes.select_related('usuario').order_by('creado')
+        return Response({
+            'titulo': reserva.titulo,
+            'presentes': presentes,
+            'mensajes': MensajeSerializer(mensajes, many=True).data,
+        })
 
     def perform_destroy(self, instance):
         security_logger.info(
@@ -117,8 +184,8 @@ class ReservaViewSet(viewsets.ModelViewSet):
 class UsuarioViewSet(viewsets.GenericViewSet):
     serializer_class = UsuarioAdminSerializer
     permission_classes = [IsAuthenticated, IsAdminRole]
-    queryset = Usuario.objects.select_related('rol').all()
-    http_method_names = ['get', 'patch', 'head', 'options']
+    queryset = Usuario.objects.select_related('rol').filter(deleted_at__isnull=True)
+    http_method_names = ['get', 'patch', 'delete', 'head', 'options']
 
     def list(self, request):
         serializer = self.get_serializer(self.get_queryset(), many=True)
@@ -129,6 +196,9 @@ class UsuarioViewSet(viewsets.GenericViewSet):
         serializer = self.get_serializer(usuario, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
+        if request.data.get('password'):
+            for outstanding in OutstandingToken.objects.filter(user=usuario):
+                BlacklistedToken.objects.get_or_create(token=outstanding)
         security_logger.info(
             'admin_modificacion | user=%s | action=PATCH | resource=usuario:%s | result=200 | data=%s',
             request.user.email,
@@ -136,4 +206,38 @@ class UsuarioViewSet(viewsets.GenericViewSet):
             {k: v for k, v in request.data.items() if k not in ('password',)},
         )
         return Response(serializer.data)
+
+    def destroy(self, request, pk=None):
+        with transaction.atomic():
+            admins_activos = list(
+                Usuario.objects.select_for_update()
+                .filter(
+                    rol__nombre_rol='Administrador',
+                    is_active=True,
+                    deleted_at__isnull=True,
+                )
+                .values_list('pk', flat=True)
+            )
+            usuario = self.get_object()
+            if usuario.pk == request.user.pk:
+                return Response(
+                    {'detail': 'No podés eliminar tu propia cuenta.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if usuario.pk in admins_activos and len(admins_activos) <= 1:
+                return Response(
+                    {'detail': 'Tiene que quedar al menos un administrador activo.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            usuario.is_active = False
+            usuario.deleted_at = timezone.now()
+            usuario.save(update_fields=['is_active', 'deleted_at'])
+            for outstanding in OutstandingToken.objects.filter(user=usuario):
+                BlacklistedToken.objects.get_or_create(token=outstanding)
+        security_logger.info(
+            'usuario_eliminado | user=%s | action=DELETE | resource=usuario:%s | result=204',
+            request.user.email,
+            usuario.id,
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
