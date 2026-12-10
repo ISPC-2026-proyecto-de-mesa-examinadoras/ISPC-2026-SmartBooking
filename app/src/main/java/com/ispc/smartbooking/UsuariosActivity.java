@@ -16,11 +16,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.textfield.TextInputEditText;
 import com.ispc.smartbooking.data.api.RetrofitClient;
 import com.ispc.smartbooking.data.local.SessionManager;
 import com.ispc.smartbooking.data.model.UsuarioAdmin;
 import com.ispc.smartbooking.data.model.UsuarioPatch;
 import com.ispc.smartbooking.utils.ApiErrorHelper;
+import com.ispc.smartbooking.utils.PasswordValidator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,23 +94,61 @@ public class UsuariosActivity extends AppCompatActivity {
 
     private void editar(UsuarioAdmin usuario) {
         View form = getLayoutInflater().inflate(R.layout.dialog_usuario, null);
+        TextInputEditText etNombre = form.findViewById(R.id.etNombreUsuario);
+        TextInputEditText etEmail = form.findViewById(R.id.etEmailUsuario);
+        TextInputEditText etInformacion = form.findViewById(R.id.etInformacionUsuario);
+        TextInputEditText etPassword = form.findViewById(R.id.etPasswordUsuario);
+        TextInputEditText etConfirm = form.findViewById(R.id.etPasswordUsuarioConfirm);
         SwitchMaterial switchActivo = form.findViewById(R.id.switchActivo);
+        etNombre.setText(usuario.nombre);
+        etEmail.setText(usuario.email);
+        etInformacion.setText(usuario.informacion == null ? "" : usuario.informacion);
         switchActivo.setChecked(usuario.activo);
         boolean esAdmin = usuario.rol != null && "Administrador".equals(usuario.rol.nombreRol);
         form.<android.widget.RadioButton>findViewById(esAdmin ? R.id.rbAdmin : R.id.rbUsuario).setChecked(true);
         MaterialButton btnEliminar = form.findViewById(R.id.btnEliminarUsuario);
-        String miEmail = new SessionManager(this).getUserEmail();
-        boolean esYo = usuario.email != null && usuario.email.equalsIgnoreCase(miEmail);
+        SessionManager session = new SessionManager(this);
+        boolean esYo = usuario.email != null && usuario.email.equalsIgnoreCase(session.getUserEmail());
         btnEliminar.setVisibility(esYo ? View.GONE : View.VISIBLE);
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(usuario.email)
                 .setView(form)
-                .setPositiveButton(R.string.usuarios_guardar, (d, w) -> {
-                    boolean admin = form.<android.widget.RadioButton>findViewById(R.id.rbAdmin).isChecked();
-                    guardar(usuario, switchActivo.isChecked(), admin ? "Administrador" : "Usuario");
-                })
+                .setPositiveButton(R.string.usuarios_guardar, null)
                 .setNegativeButton(R.string.cancel, null)
                 .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String nombre = texto(etNombre);
+            String email = texto(etEmail);
+            String informacion = texto(etInformacion);
+            String password = crudo(etPassword);
+            String confirm = crudo(etConfirm);
+            etNombre.setError(null);
+            etEmail.setError(null);
+            etPassword.setError(null);
+            etConfirm.setError(null);
+            if (nombre.isEmpty()) {
+                etNombre.setError(getString(R.string.error_name_required));
+                return;
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                etEmail.setError(getString(R.string.error_email_invalid));
+                return;
+            }
+            if (!password.isEmpty() || !confirm.isEmpty()) {
+                if (!PasswordValidator.isStrong(password)) {
+                    etPassword.setError(getString(R.string.error_password_policy));
+                    return;
+                }
+                if (!password.equals(confirm)) {
+                    etConfirm.setError(getString(R.string.error_password_mismatch));
+                    return;
+                }
+            }
+            boolean admin = form.<android.widget.RadioButton>findViewById(R.id.rbAdmin).isChecked();
+            dialog.dismiss();
+            guardar(usuario, esYo, nombre, email, informacion, password, switchActivo.isChecked(),
+                    admin ? "Administrador" : "Usuario");
+        }));
         btnEliminar.setOnClickListener(v -> {
             dialog.dismiss();
             confirmarEliminar(usuario);
@@ -155,14 +195,36 @@ public class UsuariosActivity extends AppCompatActivity {
         });
     }
 
-    private void guardar(UsuarioAdmin usuario, boolean activoFlag, String rol) {
+    private void guardar(
+            UsuarioAdmin usuario,
+            boolean esYo,
+            String nombre,
+            String email,
+            String informacion,
+            String password,
+            boolean activoFlag,
+            String rol
+    ) {
         UsuarioPatch patch = new UsuarioPatch();
+        patch.nombre = nombre;
+        patch.email = email;
+        patch.informacion = informacion;
+        patch.password = password.isEmpty() ? null : password;
         patch.activo = activoFlag;
         patch.nombreRol = rol;
         RetrofitClient.getApi().patchUsuario(usuario.id, patch).enqueue(new Callback<UsuarioAdmin>() {
             @Override
             public void onResponse(Call<UsuarioAdmin> call, Response<UsuarioAdmin> response) {
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
+                    if (esYo) {
+                        SessionManager session = new SessionManager(UsuariosActivity.this);
+                        String rolNombre = response.body().rol == null ? rol : response.body().rol.nombreRol;
+                        session.savePerfil(response.body().nombre, response.body().email, rolNombre, response.body().informacion);
+                        if (!session.isAdministrador()) {
+                            finish();
+                            return;
+                        }
+                    }
                     Toast.makeText(UsuariosActivity.this, R.string.usuarios_actualizado, Toast.LENGTH_SHORT).show();
                     cargar();
                     return;
@@ -218,5 +280,13 @@ public class UsuariosActivity extends AppCompatActivity {
                 rol = itemView.findViewById(R.id.tvUsuarioRol);
             }
         }
+    }
+
+    private static String texto(TextInputEditText field) {
+        return field.getText() == null ? "" : field.getText().toString().trim();
+    }
+
+    private static String crudo(TextInputEditText field) {
+        return field.getText() == null ? "" : field.getText().toString();
     }
 }

@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".SmartBookingApp"
         android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -41,7 +42,41 @@
         <activity
             android:name=".PerfilActivity"
             android:exported="false"
-            android:theme="@style/Theme.SmartBooking.Auth" />
+            android:parentActivityName=".HomeActivity"
+            android:theme="@style/Theme.SmartBooking.Auth"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReservasActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity" />
+        <activity
+            android:name=".SalaActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ContactoActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity" />
+        <activity
+            android:name=".UsuariosActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReservaFormActivity"
+            android:exported="false"
+            android:parentActivityName=".ReservasActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ReservaDetalleActivity"
+            android:exported="false"
+            android:parentActivityName=".ReservasActivity" />
+        <activity
+            android:name=".ChatSalaActivity"
+            android:exported="false"
+            android:parentActivityName=".ReservaDetalleActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:exported="false" />

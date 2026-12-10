@@ -36,11 +36,13 @@ class UsuarioManager(BaseUserManager):
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
     nombre = models.CharField(max_length=100)
+    informacion = models.TextField(blank=True, default='')
     email = models.EmailField(unique=True)
     rol = models.ForeignKey(Rol, on_delete=models.PROTECT, related_name='usuarios')
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(default=timezone.now)
+    deleted_at = models.DateTimeField(null=True, blank=True)
 
     objects = UsuarioManager()
 
@@ -69,6 +71,10 @@ class Reserva(models.Model):
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
     motivo = models.CharField(max_length=255, blank=True)
+    titulo = models.CharField(max_length=120, default='Reunión')
+    nombre_contacto = models.CharField(max_length=100, blank=True)
+    telefono = models.CharField(max_length=30, blank=True)
+    cupo = models.PositiveSmallIntegerField(default=4)
 
     class Meta:
         ordering = ['fecha', 'hora_inicio']
@@ -107,3 +113,30 @@ class Reserva(models.Model):
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
+
+
+class Inscripcion(models.Model):
+    reserva = models.ForeignKey(Reserva, on_delete=models.CASCADE, related_name='inscripciones')
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='inscripciones')
+    creada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('reserva', 'usuario'), name='inscripcion_unica'),
+        ]
+
+    def __str__(self):
+        return f'{self.usuario} → {self.reserva_id}'
+
+
+class Mensaje(models.Model):
+    reserva = models.ForeignKey(Reserva, on_delete=models.CASCADE, related_name='mensajes')
+    usuario = models.ForeignKey(Usuario, on_delete=models.CASCADE, related_name='mensajes')
+    texto = models.CharField(max_length=500)
+    creado = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['creado']
+
+    def __str__(self):
+        return f'{self.usuario_id}: {self.texto[:40]}'
