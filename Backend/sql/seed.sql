@@ -1,5 +1,5 @@
 -- Ejecutar después de: python manage.py migrate
--- Carga roles y una sala. Los usuarios se crean por /api/auth/register/ (password hasheado).
+-- Carga roles y una sala. Los usuarios de prueba (admin y usuario) los crea la migración 0006_usuarios_prueba.
 
 USE smartbooking_db;
 
