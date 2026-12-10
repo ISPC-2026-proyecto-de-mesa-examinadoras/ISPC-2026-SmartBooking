@@ -142,19 +142,22 @@ Para instalar SmartBooking Solutions en un dispositivo Android:
 
 [Pendiente de completar]
 
-**Usuarios para probar la aplicación:**
-
-**Usuario estándar**
-- Usuario: [Pendiente]
-- Contraseña: [Pendiente]
-
-**Administrador**
-- Usuario: [Pendiente]
-- Contraseña: [Pendiente]
+**Usuarios para probar la aplicación:** ver la sección [Usuarios de prueba](#usuarios-de-prueba).
 
 **Link del video demostrativo:**
 
 [Pendiente de completar]
+
+## Usuarios de prueba
+
+Se crean solos al correr `python manage.py migrate` (migración `0006_usuarios_prueba`), por lo que no hace falta `createsuperuser`. El login es con email y contraseña.
+
+| Rol | Email | Contraseña |
+|-----|-------|------------|
+| Administrador | admin@smartbooking.com | Admin#2026 |
+| Usuario | usuario@smartbooking.com | Usuario#2026 |
+
+El administrador ve y gestiona todas las reservas y los usuarios (también entra al panel `/admin/` de Django). El usuario común ve y modifica solo sus reservas.
 
 ##  Documentación del proyecto
 
