@@ -19,7 +19,11 @@
 
     <string name="home_card_title_reservas">Próximas reservas</string>
     <string name="home_card_body_reservas">Acá vas a ver tus turnos cuando conectemos el backend.</string>
+    <string name="home_go_reservas">Ver reservas</string>
     <string name="home_go_profile">Mi perfil</string>
+    <string name="home_go_sala">La sala</string>
+    <string name="home_go_contacto">Contacto</string>
+    <string name="home_go_usuarios">Usuarios</string>
 
     <string name="profile_title">Mi perfil</string>
     <string name="profile_name_placeholder">Usuario</string>
@@ -28,6 +32,13 @@
     <string name="profile_hint_role">Rol</string>
     <string name="profile_role_client">Cliente</string>
     <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_edit">Editar perfil</string>
+    <string name="profile_info_empty">Todavía no escribiste tu información</string>
+    <string name="profile_info_hint">Contá algo sobre vos</string>
+    <string name="profile_saved">Perfil actualizado</string>
+    <string name="profile_password_current">Contraseña actual</string>
+    <string name="profile_password_new">Nueva contraseña</string>
+    <string name="profile_password_optional">Dejala vacía si no querés cambiarla. Para cambiar el correo o la clave, ingresá la actual.</string>
 
     <string name="hint_email">Correo electrónico</string>
     <string name="hint_password">Contraseña</string>
@@ -45,4 +56,74 @@
     <string name="error_login_unauthorized">Correo o contraseña incorrectos</string>
     <string name="error_login_generic">No se pudo iniciar sesión</string>
     <string name="error_network">Error de conexión con el servidor</string>
+    <string name="error_forbidden">No tenés permiso para esta acción</string>
+    <string name="error_session_expired">Sesión vencida. Iniciá sesión de nuevo</string>
+    <string name="error_generic">Ocurrió un error</string>
+    <string name="confirm">Confirmar</string>
+    <string name="cancel">Cancelar</string>
+
+    <string name="sala_title">Sala Norte</string>
+    <string name="sala_desc">Sala de reuniones para cuatro personas. Una sola sala en esta etapa.</string>
+    <string name="sala_notas_label">Notas de la sala</string>
+    <string name="sala_notas_hint">Anotá lo que quieras recordar de la sala</string>
+    <string name="sala_notas_guardar">Guardar notas</string>
+    <string name="sala_notas_guardadas">Notas guardadas</string>
+
+    <string name="contacto_title">Contacto</string>
+    <string name="contacto_email">hola@smartbooking.test</string>
+    <string name="contacto_telefono">3515550100</string>
+    <string name="contacto_direccion">Av. Colón 1200, Córdoba</string>
+    <string name="contacto_enviar_mail">Enviar email</string>
+    <string name="contacto_llamar">Llamar</string>
+
+    <string name="usuarios_title">Usuarios</string>
+    <string name="usuarios_activo">Activo</string>
+    <string name="usuarios_inactivo">Inactivo</string>
+    <string name="usuarios_guardar">Guardar cambios</string>
+    <string name="usuarios_password_optional">Dejala vacía para no cambiar la contraseña.</string>
+    <string name="usuarios_actualizado">Usuario actualizado</string>
+    <string name="usuarios_eliminar">Eliminar usuario</string>
+    <string name="usuarios_eliminar_title">Eliminar usuario</string>
+    <string name="usuarios_eliminar_msg">¿Eliminar la cuenta de %1$s? No va a poder iniciar sesión. Las reuniones que ya cargó se conservan.</string>
+    <string name="usuarios_eliminado">Usuario eliminado</string>
+
+    <string name="reservas_title">Reservas</string>
+    <string name="reservas_empty">Todavía no hay reuniones</string>
+    <string name="reservas_nueva">Nueva reunión</string>
+    <string name="reserva_detalle_title">Reunión</string>
+    <string name="reserva_form_nueva">Reservar reunión</string>
+    <string name="reserva_form_editar">Editar reunión</string>
+    <string name="reserva_guardar">Guardar</string>
+    <string name="reserva_guardada">Reserva guardada</string>
+    <string name="reserva_editar">Editar</string>
+    <string name="reserva_cancelar">Eliminar reserva</string>
+    <string name="reserva_cancelar_confirm_title">Eliminar reserva</string>
+    <string name="reserva_cancelar_confirm_msg">¿Eliminar esta reserva? Se borran la reunión, las inscripciones y los mensajes de la sala.</string>
+    <string name="reserva_eliminada">Reserva eliminada</string>
+    <string name="reserva_cancelada">Reserva cancelada</string>
+    <string name="reserva_inscribir">Inscribirme</string>
+    <string name="reserva_bajar">Bajarme</string>
+    <string name="reserva_sin_lugar">No quedan lugares</string>
+    <string name="reserva_inscripto">Quedaste inscripto</string>
+    <string name="reserva_bajado">Te bajaste de la reunión</string>
+    <string name="reserva_sala_texto">Sala de texto</string>
+    <string name="sala_texto_hint">Escribí un mensaje</string>
+    <string name="sala_texto_enviar">Enviar</string>
+    <string name="sala_texto_vacio">Todavía no hay mensajes. Escribí el primero.</string>
+
+    <string name="hint_fecha">Día de la reunión</string>
+    <string name="hint_hora_inicio">Hora inicio (HH:MM)</string>
+    <string name="hint_hora_fin">Hora fin (HH:MM)</string>
+    <string name="hint_motivo">De qué se trata</string>
+    <string name="hint_titulo_reunion">Título de la reunión</string>
+    <string name="hint_nombre_reserva">Nombre de quien reserva</string>
+    <string name="hint_telefono_reserva">Teléfono de contacto</string>
+    <string name="error_titulo_required">Poné el título de la reunión</string>
+    <string name="error_nombre_reserva_required">Poné el nombre de quien reserva</string>
+    <string name="error_telefono_required">Ingresá un teléfono de contacto</string>
+    <string name="error_fecha_required">Ingresá la fecha</string>
+    <string name="error_hora_inicio_required">Ingresá la hora de inicio</string>
+    <string name="error_hora_fin_required">Ingresá la hora de fin</string>
+    <string name="error_hora_orden">La hora de fin debe ser posterior a la de inicio</string>
+    <string name="error_reserva_generic">No se pudo completar la operación</string>
 </resources>

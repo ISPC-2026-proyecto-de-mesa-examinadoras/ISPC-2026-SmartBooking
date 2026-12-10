@@ -247,7 +247,7 @@ public class ReservaDetalleActivity extends AppCompatActivity {
                     return;
                 }
                 if (response.isSuccessful() || response.code() == 204) {
-                    Toast.makeText(ReservaDetalleActivity.this, R.string.reserva_cancelada, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ReservaDetalleActivity.this, R.string.reserva_eliminada, Toast.LENGTH_SHORT).show();
                     finish();
                     return;
                 }

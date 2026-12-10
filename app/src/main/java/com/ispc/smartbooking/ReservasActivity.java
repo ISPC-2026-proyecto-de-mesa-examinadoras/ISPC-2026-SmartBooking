@@ -8,6 +8,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,10 +47,18 @@ public class ReservasActivity extends AppCompatActivity {
         rv = findViewById(R.id.rvReservas);
         MaterialButton btnNueva = findViewById(R.id.btnNuevaReserva);
 
-        adapter = new ReservasAdapter(new SessionManager(this).isAdministrador(), reserva -> {
-            Intent intent = new Intent(this, ReservaDetalleActivity.class);
-            intent.putExtra(ReservaDetalleActivity.EXTRA_RESERVA_ID, reserva.id);
-            startActivity(intent);
+        adapter = new ReservasAdapter(new SessionManager(this).isAdministrador(), new ReservasAdapter.OnReservaClickListener() {
+            @Override
+            public void onReservaClick(Reserva reserva) {
+                Intent intent = new Intent(ReservasActivity.this, ReservaDetalleActivity.class);
+                intent.putExtra(ReservaDetalleActivity.EXTRA_RESERVA_ID, reserva.id);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onEliminar(Reserva reserva) {
+                confirmarEliminar(reserva);
+            }
         });
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
@@ -101,6 +110,53 @@ public class ReservasActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<Reserva>> call, Throwable t) {
+                setLoading(false);
+                Toast.makeText(
+                        ReservasActivity.this,
+                        ApiErrorHelper.networkMessage(ReservasActivity.this, t),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+    }
+
+    private void confirmarEliminar(Reserva reserva) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reserva_cancelar_confirm_title)
+                .setMessage(R.string.reserva_cancelar_confirm_msg)
+                .setPositiveButton(R.string.reserva_cancelar, (d, w) -> eliminar(reserva))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void eliminar(Reserva reserva) {
+        setLoading(true);
+        RetrofitClient.getApi().deleteReserva(reserva.id).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                setLoading(false);
+                if (ApiErrorHelper.handleUnauthorized(ReservasActivity.this, response)) {
+                    return;
+                }
+                if (response.isSuccessful() || response.code() == 204) {
+                    Toast.makeText(ReservasActivity.this, R.string.reserva_eliminada, Toast.LENGTH_SHORT).show();
+                    cargarReservas();
+                    return;
+                }
+                if (response.code() == 403) {
+                    Toast.makeText(ReservasActivity.this, R.string.error_forbidden, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String msg = ApiErrorHelper.messageFrom(response);
+                Toast.makeText(
+                        ReservasActivity.this,
+                        msg != null ? msg : getString(R.string.error_reserva_generic),
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
                 setLoading(false);
                 Toast.makeText(
                         ReservasActivity.this,
