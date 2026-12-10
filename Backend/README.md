@@ -37,7 +37,9 @@ C:\xampp\mysql\bin\mysql.exe -u root smartbooking_db < sql\seed.sql
 python manage.py runserver 0.0.0.0:8000
 ```
 
-Admin: `python manage.py createsuperuser`
+Al correr `migrate` se crean solos los usuarios de prueba (administrador y usuario común); las credenciales están en el [README principal](../README.md#usuarios-de-prueba).
+
+Opcional: `python manage.py createsuperuser` para crear otro administrador.
 
 ## Reglas de negocio
 
